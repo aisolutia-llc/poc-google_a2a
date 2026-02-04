@@ -1,0 +1,82 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: a2a-postgres
+    environment:
+      POSTGRES_USER: a2a_user
+      POSTGRES_PASSWORD: a2a_password
+      POSTGRES_DB: a2a_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U a2a_user -d a2a_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - a2a-network
+
+  executor-agent:
+    build:
+      context: ./executor-agent
+      dockerfile: Dockerfile
+    container_name: a2a-executor
+    environment:
+      DATABASE_URL: postgresql://a2a_user:a2a_password@postgres:5432/a2a_db
+      LOCAL_LLM_URL: ${LOCAL_LLM_URL:-http://host.docker.internal:11434}
+      LOCAL_LLM_MODEL: ${LOCAL_LLM_MODEL:-phi3:mini}
+      AGENT_NAME: ExecutorAgent
+      AGENT_VERSION: 1.0.0
+      PORT: 8000
+      BASE_URL: http://executor-agent:8000
+      LOG_LEVEL: INFO
+      DEBUG_LOG_PATH: /app/.cursor/debug.log
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./.cursor:/app/.cursor
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - a2a-network
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  planner-agent:
+    build:
+      context: ./planner-agent
+      dockerfile: Dockerfile
+    container_name: a2a-planner
+    environment:
+      EXECUTOR_AGENT_URL: http://executor-agent:8000
+      LOCAL_LLM_URL: ${LOCAL_LLM_URL:-http://host.docker.internal:11434}
+      LOCAL_LLM_MODEL: ${LOCAL_LLM_MODEL:-phi3:mini}
+      LOG_LEVEL: INFO
+    depends_on:
+      executor-agent:
+        condition: service_healthy
+    networks:
+      - a2a-network
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    stdin_open: true
+    tty: true
+
+volumes:
+  postgres_data:
+
+networks:
+  a2a-network:
+    driver: bridge
