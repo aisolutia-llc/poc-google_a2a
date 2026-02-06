@@ -266,8 +266,8 @@ LOCAL_LLM_MODEL=phi3:mini
 
 Available models:
 - `phi3:mini` (default, smallest)
-- `nomic-embed-text`
-- `llama3.2:3b`
+- `mistral-small`
+- `mistral-small`
 - `thewindmom/llama3-med42-8b`
 - `mistral-small`
 

@@ -126,10 +126,12 @@ The POC uses the smallest available model `phi3:mini` by default. Ensure Ollama 
 
 ```bash
 export LOCAL_LLM_URL=http://localhost:11434
-export LOCAL_LLM_MODEL=phi3:mini
+# export LOCAL_LLM_MODEL=phi3:mini
+export LOCAL_LLM_MODEL=omic-embed-text
+
 ```
 
-Available models: `phi3:mini`, `nomic-embed-text`, `llama3.2:3b`, `thewindmom/llama3-med42-8b`, `mistral-small`
+Available models: `phi3:mini`, `mistral-small`, `mistral-small`, `thewindmom/llama3-med42-8b`, `mistral-small`
 
 4. **Start all services**:
 
@@ -320,7 +322,7 @@ Key environment variables:
 
 - `LOCAL_LLM_URL`: Local SLM server URL (default: `http://localhost:11434`)
 - `LOCAL_LLM_MODEL`: Model to use (default: `phi3:mini`)
-  - Available: `phi3:mini`, `nomic-embed-text`, `llama3.2:3b`, `thewindmom/llama3-med42-8b`, `mistral-small`
+  - Available: `phi3:mini`, `mistral-small`, `mistral-small`, `thewindmom/llama3-med42-8b`, `mistral-small`
 - `EXECUTOR_AGENT_URL`: Executor Agent URL (default: `http://executor-agent:8000`)
 - `DATABASE_URL`: PostgreSQL connection string
 - `LOG_LEVEL`: Logging level (default: `INFO`)

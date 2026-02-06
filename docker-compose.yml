@@ -14,7 +14,7 @@ services:
       - postgres_data:/var/lib/postgresql/data
       - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U a2a_user -d a2a_db"]
+      test: [ "CMD-SHELL", "pg_isready -U a2a_user -d a2a_db" ]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -29,7 +29,8 @@ services:
     environment:
       DATABASE_URL: postgresql://a2a_user:a2a_password@postgres:5432/a2a_db
       LOCAL_LLM_URL: ${LOCAL_LLM_URL:-http://host.docker.internal:11434}
-      LOCAL_LLM_MODEL: ${LOCAL_LLM_MODEL:-phi3:mini}
+      # LOCAL_LLM_MODEL: ${LOCAL_LLM_MODEL:-phi3:mini}
+      LOCAL_LLM_MODEL: ${LOCAL_LLM_MODEL:-mistral-small}
       AGENT_NAME: ExecutorAgent
       AGENT_VERSION: 1.0.0
       PORT: 8000
@@ -48,7 +49,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      test: [ "CMD", "curl", "-f", "http://localhost:8000/health" ]
       interval: 10s
       timeout: 5s
       retries: 3
@@ -62,7 +63,8 @@ services:
     environment:
       EXECUTOR_AGENT_URL: http://executor-agent:8000
       LOCAL_LLM_URL: ${LOCAL_LLM_URL:-http://host.docker.internal:11434}
-      LOCAL_LLM_MODEL: ${LOCAL_LLM_MODEL:-phi3:mini}
+      # LOCAL_LLM_MODEL: ${LOCAL_LLM_MODEL:-phi3:mini}
+      LOCAL_LLM_MODEL: ${LOCAL_LLM_MODEL:-mistral-small}
       LOG_LEVEL: INFO
     depends_on:
       executor-agent:
@@ -76,6 +78,7 @@ services:
 
 volumes:
   postgres_data:
+
 
 networks:
   a2a-network:

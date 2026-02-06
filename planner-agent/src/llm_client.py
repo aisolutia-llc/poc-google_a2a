@@ -21,7 +21,8 @@ class LocalLLMClient:
             model: Model name to use (default: phi3:mini)
         """
         self.base_url = (base_url or os.getenv("LOCAL_LLM_URL", "http://localhost:11434")).rstrip('/')
-        self.model = model or os.getenv("LOCAL_LLM_MODEL", "phi3:mini")
+        # self.model = model or os.getenv("LOCAL_LLM_MODEL", "phi3:mini")
+        self.model = model or os.getenv("LOCAL_LLM_MODEL", "mistral-small")
         self.client = httpx.AsyncClient(timeout=120.0)
     
     async def chat_completion(

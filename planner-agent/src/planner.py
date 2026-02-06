@@ -17,7 +17,8 @@ class TaskPlanner:
         """Initialize the task planner."""
         self.llm_client = None
         local_llm_url = os.getenv("LOCAL_LLM_URL", "http://localhost:1434")
-        local_llm_model = os.getenv("LOCAL_LLM_MODEL", "phi3:mini")
+        # local_llm_model = os.getenv("LOCAL_LLM_MODEL", "phi3:mini")
+        local_llm_model = os.getenv("LOCAL_LLM_MODEL", "mistral-small")
         try:
             self.llm_client = LocalLLMClient(base_url=local_llm_url, model=local_llm_model)
             logger.info(f"Initialized local LLM client: {local_llm_url} with model {local_llm_model}")
